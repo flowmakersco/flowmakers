@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Makers: Storymaker, Videomaker, Dronemaker</title>
+<meta name="description" content="Flow Makers registra histórias com vídeo, storymaking e imagens de drone: empresas, casamentos, aniversários, partos e chás revelação.">
+<meta name="theme-color" content="#2530a3">
+<link rel="icon" type="image/png" href="logo.png">
+<meta property="og:title" content="Flow Makers: Storymaker, Videomaker, Dronemaker">
+<meta property="og:description" content="Toda história merece ser bem contada. A gente registra o que importa, com o olhar de quem entende de gente.">
+<meta property="og:image" content="logo.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #2530a3;
+    --bg-deep: #1b2280;
+    --bg-deeper: #141c66;
+    --pink: #fcb4fe;
+    --pink-soft: #ffd6ff;
+    --pink-deep: #e893eb;
+    --white: #ffffff;
+    --ink: #161c5e;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--white);
+    font-family:'Poppins', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  h1,h2,h3,h4, .display{
+    font-family:'Baloo 2', sans-serif;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  a{ text-decoration:none; color:inherit; }
+
+  /* ---------- Ambient blobs ---------- */
+  .blob-field{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter: blur(70px);
+    opacity:0.3;
+  }
+  .blob1{ width:480px; height:480px; background:var(--pink); top:-160px; left:-140px; animation: float1 18s ease-in-out infinite; }
+  .blob2{ width:380px; height:380px; background:#7b8cff; top:40%; right:-120px; animation: float2 22s ease-in-out infinite; }
+  .blob3{ width:320px; height:320px; background:var(--pink-soft); bottom:-120px; left:30%; opacity:0.2; animation: float1 26s ease-in-out infinite reverse; }
+
+  @keyframes float1{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(40px,60px) scale(1.08); }
+  }
+  @keyframes float2{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-50px,-40px) scale(1.05); }
+  }
+
+  .wrap{ position:relative; z-index:1; }
+
+  /* ---------- Signature arrow chip (ref: image 1) ---------- */
+  .arrow-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--pink);
+    flex-shrink: 0;
+    transition: transform .25s ease, background .25s ease;
+  }
+  .arrow-chip svg{ width: 16px; height: 16px; }
+  a:hover .arrow-chip{ transform: translateX(3px); }
+
+  /* ---------- Nav ---------- */
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 26px 6%;
+    position: relative;
+    z-index: 10;
+  }
+  .nav-logo{
+    display: flex;
+    align-items: center;
+  }
+  .nav-logo img{
+    height: 46px;
+    width: auto;
+    display: block;
+  }
+  .nav-links{
+    display:flex;
+    gap: 6px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 100px;
+    padding: 6px;
+  }
+  .nav-links a{
+    padding: 9px 18px;
+    border-radius: 100px;
+    opacity: 0.85;
+    transition: opacity .25s, color .25s, background .25s;
+  }
+  .nav-links a:hover{ opacity:1; color:var(--ink); background: var(--pink); }
+  .nav-cta{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 8px 8px 22px;
+    border-radius: 100px;
+    font-weight:700;
+    font-size:0.92rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-cta .arrow-chip{ background: var(--ink); width: 32px; height: 32px; }
+  .nav-cta .arrow-chip svg{ stroke: var(--white); }
+  .nav-cta:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+
+  @media (max-width: 768px){
+    .nav-links{ display:none; }
+  }
+
+  @media (max-width: 380px){
+    nav{ padding: 18px 5%; }
+    .nav-logo img{ height: 36px !important; }
+    .nav-cta{ font-size: 0.8rem; padding: 6px 6px 6px 16px; }
+    .nav-cta .arrow-chip{ width: 28px; height: 28px; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height: 80vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 50px 6% 30px;
+    position:relative;
+  }
+  .hero-eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 8px 8px 20px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+    letter-spacing: 0.3px;
+  }
+  .hero-eyebrow .rec{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    color: #e8344a;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .hero-eyebrow .rec-dot{
+    width:9px; height:9px; border-radius:50%; background:#e8344a;
+    animation: recblink 1.3s steps(1) infinite;
+  }
+  @keyframes recblink{
+    0%,49%{ opacity:1; }
+    50%,100%{ opacity:0.15; }
+  }
+
+  .hero h1{
+    font-size: clamp(2.8rem, 7.5vw, 5.6rem);
+    max-width: 920px;
+    color: var(--white);
+    animation: fadeUp 0.9s ease both;
+    animation-delay: .05s;
+    letter-spacing: -1px;
+  }
+  .hero h1 .accent{
+    color: var(--ink);
+    background: var(--pink);
+    padding: 0 14px;
+    border-radius: 18px;
+    display: inline-block;
+    transform: rotate(-1deg);
+  }
+
+  .hero p{
+    margin-top: 28px;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    max-width: 580px;
+    color: rgba(255,255,255,0.82);
+    font-weight: 300;
+    animation: fadeUp 0.9s ease both;
+    animation-delay: .15s;
+  }
+
+  .hero-actions{
+    margin-top: 40px;
+    display:flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content:center;
+    animation: fadeUp 0.9s ease both;
+    animation-delay: .25s;
+  }
+  .btn-primary, .btn-ghost{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    padding: 8px 8px 8px 26px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: transform .25s, box-shadow .25s, background .25s;
+  }
+  .btn-primary{
+    background: var(--pink);
+    color: var(--ink);
+  }
+  .btn-primary .arrow-chip{ background: var(--ink); }
+  .btn-primary .arrow-chip svg{ stroke: var(--white); }
+  .btn-primary:hover{ transform: translateY(-3px); box-shadow: 0 10px 28px rgba(252,180,254,0.4); }
+  .btn-ghost{
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: var(--white);
+    padding: 10px 10px 10px 26px;
+  }
+  .btn-ghost .arrow-chip{ width: 30px; height: 30px; }
+  .btn-ghost:hover{ border-color: var(--pink); }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(22px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ---------- Marquee (faixa rodando) ---------- */
+  .marquee-wrap{
+    width: 100%;
+    background: var(--pink);
+    padding: 22px 0;
+    transform: rotate(-2deg);
+    margin: 30px 0 10px;
+    overflow: hidden;
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 14px 0 0 var(--ink);
+    border: 3px solid var(--ink);
+  }
+  .marquee-wrap.dark{
+    background: var(--ink);
+    transform: rotate(1.4deg);
+    margin: -6px 0 40px;
+    box-shadow: 0 14px 0 0 var(--pink);
+    border: 3px solid var(--pink);
+  }
+  .marquee-track{
+    display:flex;
+    width: max-content;
+    animation: scroll 22s linear infinite;
+  }
+  .marquee-wrap.dark .marquee-track{
+    animation: scroll 28s linear infinite reverse;
+  }
+  .marquee-track span{
+    font-family:'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.8vw, 2rem);
+    color: var(--ink);
+    padding: 0 26px;
+    white-space: nowrap;
+    display:flex;
+    align-items:center;
+    gap: 26px;
+  }
+  .marquee-wrap.dark .marquee-track span{ color: var(--pink); }
+  @keyframes scroll{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{ animation: none; }
+    .blob{ animation: none; }
+  }
+
+  /* ---------- Sections shared ---------- */
+  section{
+    padding: 110px 6%;
+    position: relative;
+  }
+  .section-head{
+    text-align:center;
+    max-width: 700px;
+    margin: 0 auto 60px;
+  }
+  .section-tag{
+    display:inline-flex;
+    align-items:center;
+    gap: 8px;
+    background: rgba(252,180,254,0.12);
+    border: 1px solid rgba(252,180,254,0.3);
+    color: var(--pink);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+  }
+  .section-head h2{
+    font-size: clamp(2.1rem, 4.8vw, 3.2rem);
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+  .section-head p{
+    margin-top: 18px;
+    color: rgba(255,255,255,0.75);
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ---------- Serviços (offset shadow cards, ref image 2) ---------- */
+  .servicos-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  .servico-card{
+    background: var(--bg-deep);
+    border: 3px solid var(--ink);
+    border-radius: 28px;
+    padding: 40px 32px;
+    transition: transform .3s ease, box-shadow .3s ease;
+    position: relative;
+    box-shadow: 8px 8px 0 0 var(--ink);
+  }
+  .servico-card:nth-child(2){
+    background: var(--pink);
+    color: var(--ink);
+    box-shadow: 8px 8px 0 0 var(--bg-deeper);
+    border-color: var(--bg-deeper);
+  }
+  .servico-card:nth-child(2) .servico-icon{ background: var(--ink); }
+  .servico-card:nth-child(2) .servico-icon svg{ stroke: var(--pink); }
+  .servico-card:nth-child(2) p{ color: rgba(22,28,94,0.78); }
+  .servico-card:hover{
+    transform: translate(-4px, -4px);
+    box-shadow: 12px 12px 0 0 var(--ink);
+  }
+  .servico-card:nth-child(2):hover{ box-shadow: 12px 12px 0 0 var(--bg-deeper); }
+  .servico-icon{
+    width: 58px; height: 58px;
+    border-radius: 16px;
+    background: var(--pink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+  .servico-icon svg{
+    width: 28px;
+    height: 28px;
+    stroke: var(--ink);
+  }
+  .servico-card h3{
+    font-size: 1.55rem;
+    color: var(--white);
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .servico-card:nth-child(2) h3{ color: var(--ink); }
+  .servico-card p{
+    color: rgba(255,255,255,0.72);
+    font-size: 0.97rem;
+    line-height: 1.65;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 900px){
+    .servicos-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Como funciona (numbered, big bold chips) ---------- */
+  .processo{
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+  .processo-list{
+    display:flex;
+    flex-direction:column;
+    gap: 18px;
+  }
+  .processo-item{
+    display:grid;
+    grid-template-columns: 76px 1fr;
+    gap: 28px;
+    padding: 30px 32px;
+    align-items: center;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    transition: border-color .25s, background .25s, transform .25s;
+  }
+  .processo-item:hover{
+    border-color: var(--pink);
+    background: rgba(255,255,255,0.06);
+    transform: translateX(6px);
+  }
+  .processo-num{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ink);
+    background: var(--pink);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .processo-item h4{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 1.32rem;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .processo-item p{
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  @media (max-width: 600px){
+    .processo-item{ grid-template-columns: 48px 1fr; gap: 18px; padding: 22px 20px; }
+    .processo-num{ font-size: 1.1rem; width: 44px; height: 44px; }
+  }
+
+  /* ---------- CTA final ---------- */
+  .cta-final{
+    text-align:center;
+    background: var(--pink);
+    border: 4px solid var(--ink);
+    border-radius: 40px;
+    margin: 0 4%;
+    padding: 90px 6%;
+    color: var(--ink);
+    box-shadow: 10px 10px 0 0 var(--bg-deeper);
+    position: relative;
+  }
+  .cta-final h2{
+    font-size: clamp(2.3rem, 5.8vw, 3.8rem);
+    color: var(--ink);
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+  .cta-final p{
+    color: rgba(22,28,94,0.78);
+    font-size: 1.1rem;
+    max-width: 480px;
+    margin: 0 auto 36px;
+    font-weight: 400;
+  }
+  .btn-dark{
+    display:inline-flex;
+    align-items:center;
+    gap: 12px;
+    background: var(--ink);
+    color: var(--white);
+    padding: 10px 10px 10px 30px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .btn-dark .arrow-chip{ background: var(--pink); }
+  .btn-dark:hover{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+
+  @media (max-width: 768px){
+    .cta-final{ border-radius: 30px; padding: 64px 6%; box-shadow: 6px 6px 0 0 var(--bg-deeper); }
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding: 64px 6% 48px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 36px;
+    text-align:center;
+  }
+  .footer-logo{
+    display: flex;
+    align-items: center;
+  }
+  .footer-logo img{
+    height: 64px;
+    width: auto;
+    display: block;
+  }
+  footer .foot-links{
+    display:flex;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  footer .foot-links a{
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.15);
+    opacity: 0.85;
+    transition: opacity .25s, background .25s, color .25s, border-color .25s;
+  }
+  footer .foot-links a:hover{
+    opacity: 1;
+    background: var(--pink);
+    color: var(--ink);
+    border-color: var(--pink);
+  }
+  footer .foot-social{
+    display:flex;
+    gap: 16px;
+    margin-top: 4px;
+  }
+  footer .foot-social a{
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(252,180,254,0.1);
+    border: 2px solid rgba(252,180,254,0.3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: transform .25s, background .25s, border-color .25s;
+  }
+  footer .foot-social a:hover{
+    transform: translateY(-3px) rotate(-6deg);
+    background: var(--pink);
+    border-color: var(--pink);
+  }
+  footer .foot-social a:hover svg{ fill: var(--ink); }
+  footer .foot-social svg{
+    width: 20px;
+    height: 20px;
+    fill: var(--pink);
+    transition: fill .25s;
+  }
+  footer .foot-copyright{
+    font-size: 0.75rem;
+    opacity: 0.35;
+    font-weight: 300;
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal{
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="blob-field">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo" style="filter: brightness(0) invert(1);"><img src="logo.png" alt="Flow Makers" width="996" height="342" style="height:46px;width:auto;"></div>
+    <div class="nav-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#processo">Como funciona</a>
+    </div>
+    <a href="#contato" class="nav-cta">
+      Vamos conversar
+      <span class="arrow-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:10px;">
+    <span class="hero-eyebrow">
+      <span class="rec"><span class="rec-dot"></span>REC</span>
+    </span>
+    <h1>Toda história merece ser <span class="accent">bem contada.</span></h1>
+    <p>Empresa, casamento, aniversário, parto, chá revelação. A gente registra o que importa, com o olhar de quem entende de gente.</p>
+    <div class="hero-actions">
+      <a href="#contato" class="btn-primary">
+        Vamos conversar
+        <span class="arrow-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+      <a href="#servicos" class="btn-ghost">
+        Ver o que fazemos
+        <span class="arrow-chip" style="background: rgba(255,255,255,0.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>VIDEOMAKER</span>
+      <span>·</span>
+      <span>STORYMAKER</span>
+      <span>·</span>
+      <span>DRONEMAKER</span>
+      <span>·</span>
+      <span>VIDEOMAKER</span>
+      <span>·</span>
+      <span>STORYMAKER</span>
+      <span>·</span>
+      <span>DRONEMAKER</span>
+      <span>·</span>
+      <span>VIDEOMAKER</span>
+      <span>·</span>
+      <span>STORYMAKER</span>
+      <span>·</span>
+      <span>DRONEMAKER</span>
+      <span>·</span>
+      <span>VIDEOMAKER</span>
+      <span>·</span>
+      <span>STORYMAKER</span>
+      <span>·</span>
+      <span>DRONEMAKER</span>
+      <span>·</span>
+    </div>
+  </div>
+
+  <!-- SERVIÇOS -->
+  <section id="servicos">
+    <div class="section-head reveal">
+      <span class="section-tag">O que a gente faz</span>
+      <h2>Três jeitos de contar a sua história</h2>
+      <p>Cada projeto pede um olhar diferente. A gente se adapta ao que você precisa.</p>
+    </div>
+    <div class="servicos-grid">
+      <div class="servico-card reveal">
+        <div class="servico-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6" width="13" height="12" rx="2.5"/>
+            <path d="M15.5 10.5l5.2-3v9l-5.2-3"/>
+          </svg>
+        </div>
+        <h3>Videomaker</h3>
+        <p>Vídeo institucional, conteúdo pra redes sociais e cobertura de eventos com a qualidade que sua marca (ou sua festa) merece.</p>
+      </div>
+      <div class="servico-card reveal">
+        <div class="servico-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20.5s-8-4.6-8-11A4.7 4.7 0 0112 6.2 4.7 4.7 0 0120 9.5c0 6.4-8 11-8 11z"/>
+          </svg>
+        </div>
+        <h3>Storymaker</h3>
+        <p>Casamento, aniversário, parto, chá revelação. A gente registra com cuidado os momentos que você vai querer assistir de novo.</p>
+      </div>
+      <div class="servico-card reveal">
+        <div class="servico-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2.6"/>
+            <circle cx="4" cy="4.5" r="2.3"/>
+            <circle cx="20" cy="4.5" r="2.3"/>
+            <circle cx="4" cy="19.5" r="2.3"/>
+            <circle cx="20" cy="19.5" r="2.3"/>
+            <path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/>
+          </svg>
+        </div>
+        <h3>Dronemaker</h3>
+        <p>Imagens aéreas que dão escala e impacto pro seu vídeo, seja o lançamento de um produto ou a festa do seu casamento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESSO -->
+  <section id="processo">
+    <div class="section-head reveal">
+      <span class="section-tag">Como funciona</span>
+      <h2>Do primeiro papo ao vídeo pronto</h2>
+    </div>
+    <div class="processo reveal">
+      <div class="processo-list">
+        <div class="processo-item">
+          <span class="processo-num">01</span>
+          <div>
+            <h4>A gente conversa</h4>
+            <p>Você conta o que precisa, vídeo de empresa, casamento, evento, e a gente entende o tom certo pra sua história.</p>
+          </div>
+        </div>
+        <div class="processo-item">
+          <span class="processo-num">02</span>
+          <div>
+            <h4>Planejamos juntos</h4>
+            <p>Roteiro, cenas, equipamento (drone incluso quando fizer sentido). Tudo pensado antes de gravar.</p>
+          </div>
+        </div>
+        <div class="processo-item">
+          <span class="processo-num">03</span>
+          <div>
+            <h4>Gravamos com cuidado</h4>
+            <p>No dia, a gente cuida da luz, do drone e da emoção, pra você só viver o momento.</p>
+          </div>
+        </div>
+        <div class="processo-item">
+          <span class="processo-num">04</span>
+          <div>
+            <h4>Entregamos o resultado</h4>
+            <p>Edição cuidadosa, no seu tempo de entrega, pronto pra emocionar (ou converter, se for o caso).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section id="contato">
+    <div class="cta-final reveal">
+      <h2>Bora contar a sua história?</h2>
+      <p>Manda uma mensagem e vamos conversar sobre o seu projeto: empresa, casamento ou aquela memória que merece ser guardada pra sempre.</p>
+      <a href="https://wa.me/5588992322698?text=Oi! Quero saber mais sobre os serviços da Flow Makers." class="btn-dark" target="_blank" rel="noopener">
+        Falar com a Flow
+        <span class="arrow-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo" style="filter: brightness(0) invert(1);"><img src="logo.png" alt="Flow Makers" width="996" height="342" style="height:64px;width:auto;"></div>
+    <div class="foot-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#processo">Como funciona</a>
+    </div>
+    <div class="foot-social">
+      <a href="https://instagram.com/flowmakers.co" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.24 2.22.41.56.21.96.47 1.38.89.42.42.68.82.89 1.38.17.42.36 1.05.41 2.22.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.24 1.8-.41 2.22-.21.56-.47.96-.89 1.38-.42.42-.82.68-1.38.89-.42.17-1.05.36-2.22.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.24-2.22-.41-.56-.21-.96-.47-1.38-.89-.42-.42-.68-.82-.89-1.38-.17-.42-.36-1.05-.41-2.22-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.24-1.8.41-2.22.21-.56.47-.96.89-1.38.42-.42.82-.68 1.38-.89.42-.17 1.05-.36 2.22-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.39-.67.66-1.08 1.33-1.39 2.12-.3.76-.5 1.64-.56 2.91C.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.39 2.12.66.67 1.33 1.08 2.12 1.39.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.39.67-.66 1.08-1.33 1.39-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.39-2.12-.66-.67-1.33-1.08-2.12-1.39-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0z"/><path d="M12 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84m0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4z"/><circle cx="18.41" cy="5.59" r="1.44"/></svg>
+      </a>
+      <a href="https://wa.me/5588992322698" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 32 32"><path d="M16.04 2.67C8.65 2.67 2.67 8.65 2.67 16.04c0 2.6.73 5.04 2 7.11L2.67 29.33l6.34-1.97a13.3 13.3 0 0 0 7.03 2.01h.01c7.39 0 13.37-5.98 13.37-13.37S23.43 2.67 16.04 2.67Zm0 24.45h-.01a11.1 11.1 0 0 1-5.66-1.55l-.41-.24-4.21 1.31 1.34-4.1-.27-.42a11.08 11.08 0 0 1-1.7-5.88c0-6.12 4.99-11.11 11.12-11.11 2.97 0 5.76 1.16 7.86 3.26a11.04 11.04 0 0 1 3.25 7.86c0 6.13-4.99 11.12-11.12 11.12Zm6.1-8.33c-.33-.17-1.97-.97-2.27-1.08-.31-.11-.53-.17-.75.17-.22.33-.86 1.08-1.05 1.31-.2.22-.39.25-.72.08-.33-.17-1.39-.51-2.65-1.64-.98-.87-1.64-1.95-1.84-2.27-.19-.33-.02-.5.14-.67.15-.16.33-.4.5-.6.16-.2.22-.34.33-.56.11-.22.05-.41-.04-.58-.08-.17-.75-1.8-1.03-2.46-.27-.65-.55-.56-.75-.57-.19-.01-.42-.01-.64-.01-.22 0-.58.08-.89.4-.31.33-1.17 1.14-1.17 2.78s1.2 3.22 1.37 3.44c.17.22 2.32 3.53 5.78 4.81 2.85 1.05 3.43.84 4.05.79.61-.06 1.97-.81 2.25-1.59.27-.78.27-1.45.19-1.59-.08-.14-.3-.22-.63-.39Z"/></svg>
+      </a>
+    </div>
+    <span class="foot-copyright">© 2026 Flow Makers. Todos os direitos reservados.</span>
+  </footer>
+
+</div>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
