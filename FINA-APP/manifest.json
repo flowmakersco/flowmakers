@@ -1,0 +1,21 @@
+{
+  "name": "Fina — Suas Finanças",
+  "short_name": "Fina",
+  "description": "Sua assistente financeira pessoal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "theme_color": "#E13282",
+  "background_color": "#E13282",
+  "lang": "pt-BR",
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "prefer_related_applications": false
+}

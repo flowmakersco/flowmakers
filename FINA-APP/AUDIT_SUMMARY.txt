@@ -1,0 +1,53 @@
+FINA APP — RESUMO TÉCNICO DO PACOTE
+====================================
+Gerado em: 2026-07-10
+Origem: finaapp_7.html (arquivo único, 2,5 MB) separado em estrutura de pastas.
+
+O QUE FOI FEITO
+---------------
+1. CSS embutido (<style>) extraído para css/style.css (1.211 linhas).
+2. As 5 fontes Montserrat (pesos 400/600/700/800/900), que estavam
+   embutidas em base64 no CSS, extraídas para fonts/*.otf; o CSS agora
+   referencia os arquivos via url('../fonts/...').
+3. Ícone do app (favicon / apple-touch-icon / tile), que estava em
+   base64 no <head>, extraído para icons/icon.png.
+4. Logos em base64 no corpo da página extraídas para assets/
+   (logo-login.png, logo-avatar.png, logo-loading.png).
+5. Manifesto PWA, que estava embutido como data URI base64,
+   extraído para manifest.json.
+6. JavaScript separado em três arquivos em js/:
+   - fontloader.js  (pré-carga das fontes)
+   - app.js         (lógica principal: ícones SVG, telas, dados, chat)
+   - pwa.js         (login, Service Worker, ajustes mobile)
+7. Código do Service Worker extraído para sw.js na raiz. O registro em
+   js/pwa.js tenta registrar sw.js e, se falhar (ex.: aberto via
+   file://), usa o fallback original via Blob — nenhuma funcionalidade
+   foi perdida.
+
+VERIFICAÇÃO
+-----------
+- App servido localmente e carregado em Chromium headless (viewport
+  390x844): tela de login renderizada corretamente, fontes e logo OK.
+- Console do navegador: 0 erros.
+- Requisições de rede: 0 falhas (todos os arquivos extraídos resolvem).
+
+INVENTÁRIO
+----------
+index.html ......... 1.375 linhas (estrutura das telas e modais)
+css/style.css ...... 1.211 linhas
+js/app.js .......... 1.690 linhas
+js/pwa.js .......... 1.511 linhas
+js/fontloader.js ...     6 linhas
+sw.js ..............    15 linhas
+fonts/ ............. 5 arquivos .otf (~1,1 MB)
+assets/ ............ 3 imagens (~157 KB)
+icons/ ............. 1 imagem (~51 KB)
+manifest.json ...... manifesto PWA (pt-BR, tema #E13282)
+
+OBSERVAÇÕES
+-----------
+- Nenhuma linha de lógica foi alterada além do registro do Service
+  Worker descrito no item 7.
+- Dados do usuário permanecem 100% em localStorage; não há backend.
+- A verificação de assinatura (Hotmart via Apps Script) segue
+  desativada: ASSINATURA_API_URL = '' em js/pwa.js.
