@@ -1,0 +1,45 @@
+FINA APP — RESUMO DA SEPARAÇÃO DE CÓDIGO (10/07/2026)
+======================================================
+
+ORIGEM
+------
+O aplicativo estava em um único arquivo HTML (~2,5 MB) com CSS, JavaScript,
+fontes, ícones e imagens embutidos em base64. Foi separado na estrutura de
+pastas abaixo, sem alterar nenhuma funcionalidade.
+
+O QUE FOI FEITO
+---------------
+1. css/styles.css      — todo o <style> extraído do HTML (as 5 fontes agora
+                         apontam para ../fonts/ em vez de base64).
+2. fonts/              — 5 arquivos .otf da Montserrat (400/600/700/800/900)
+                         decodificados do base64.
+3. icons/              — ícones do PWA extraídos (favicon, 192px, 512px,
+                         apple-touch-icon, mstile).
+4. assets/             — imagens do corpo do app (logo da tela de login etc.).
+5. js/fonts.js         — pré-carregamento de fontes.
+   js/app.js           — bloco principal de estado e lógica.
+   js/main.js          — login, navegação, gestos e registro do PWA.
+   (app.js e main.js carregam com "defer" para rodar após o parse do HTML,
+   preservando a ordem original de execução.)
+6. manifest.json       — decodificado do data:URI e complementado com o campo
+                         "icons" apontando para icons/icon-192.png e
+                         icons/icon-512.png.
+7. sw.js               — o Service Worker, que antes era criado como blob
+                         inline, virou arquivo próprio; o registro em main.js
+                         agora usa navigator.serviceWorker.register('./sw.js').
+
+VERIFICAÇÃO
+-----------
+- Servido via HTTP local e testado em Chromium (viewport 390x844):
+  * Tela de login renderiza com fontes e logo corretos.
+  * Login com a senha padrão avança para o dashboard e exibe o modal de
+    Termos de Uso normalmente.
+  * Zero erros de console, zero requisições falhas, nenhum base64 restante
+    no index.html.
+
+OBSERVAÇÕES
+-----------
+- Os 5 ícones do head eram a mesma imagem; foram salvos com os nomes
+  esperados por cada referência (mesmo conteúdo).
+- O Service Worker exige que o app seja servido via HTTP/HTTPS (não funciona
+  abrindo index.html direto do arquivo). Veja o README.md para como rodar.
