@@ -1,0 +1,54 @@
+FINA APP — RESUMO DA ORGANIZAÇÃO DO CÓDIGO
+===========================================
+Data: 11/07/2026
+Origem: finaappcorrigido.html (arquivo único, ~2,5 MB)
+
+O QUE FOI FEITO
+---------------
+O aplicativo, que estava inteiro em um único arquivo HTML com fontes,
+ícones e imagens embutidos em base64, foi separado na estrutura de
+pastas abaixo, sem alterar o funcionamento:
+
+1. css/styles.css
+   - Todo o bloco <style> foi movido para arquivo próprio.
+
+2. fonts/ (5 arquivos .otf)
+   - Fonte Montserrat (pesos 400, 600, 700, 800, 900) extraída
+     do base64 para arquivos reais, referenciados pelo CSS.
+
+3. icons/ (4 arquivos .png)
+   - O ícone do app (2000x2000, era o mesmo repetido 5x em base64)
+     foi convertido para PNG nos tamanhos corretos:
+     favicon.png (32px), apple-touch-icon.png (180px),
+     icon-192.png e icon-512.png.
+
+4. assets/ (3 imagens)
+   - logo-fina.png, loading-logo.png e termos-icon.jpg extraídos
+     do base64 (o avatar do chat usa a mesma imagem dos termos).
+
+5. js/ (3 arquivos)
+   - fonts-preload.js: pré-carregamento das fontes.
+   - icons.js: tabela de ícones SVG inline.
+   - app.js: lógica principal (login, chat, transações, etc.).
+
+6. manifest.json
+   - O manifesto do PWA, que estava embutido como data URI, virou
+     arquivo real e ganhou a lista de ícones (192px e 512px).
+
+7. sw.js
+   - O Service Worker, que era criado em tempo de execução como
+     blob dentro do HTML, virou arquivo real; o registro em app.js
+     passou a usar navigator.serviceWorker.register('./sw.js').
+
+VERIFICAÇÕES
+------------
+- Nenhum data URI base64 de fonte ou imagem restante no HTML/CSS/JS.
+- Todas as referências (css, js, assets, icons, manifest) conferidas.
+- Ordem de carregamento dos scripts preservada (mesmo comportamento).
+
+OBSERVAÇÃO
+----------
+Por usar Service Worker e manifest externos, o app agora deve ser
+servido via HTTP/HTTPS (servidor local ou hospedagem estática) —
+abrir o index.html direto como arquivo (file://) não registra o
+modo offline. Instruções no README.md.
