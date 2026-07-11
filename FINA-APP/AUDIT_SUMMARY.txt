@@ -1,0 +1,49 @@
+FINA APP — RESUMO DA SEPARAÇÃO DO CÓDIGO (finaappv3.html → pastas)
+Data: 2026-07-11
+
+ORIGEM
+- Arquivo único: finaappv3.html (2,5 MB, tudo embutido em base64/inline)
+
+O QUE FOI SEPARADO
+1. css/style.css
+   - Todo o bloco <style> do HTML (design tokens, telas, modais, componentes).
+   - As 5 fontes Montserrat que estavam embutidas em base64 dentro do CSS
+     foram extraídas para a pasta fonts/ e referenciadas por caminho relativo.
+
+2. js/
+   - font-loader.js : pré-carregamento das fontes (era o 1º <script> inline).
+   - app.js         : tabela de ícones SVG + lógica principal (2º <script>).
+   - main.js        : service worker, gestos iOS e funções auxiliares (3º <script>).
+
+3. fonts/
+   - montserrat-400/600/700/800/900.otf extraídas do base64 do CSS (~1,1 MB).
+
+4. icons/
+   - app-icon.jpg extraído do base64 (apple-touch-icon, favicons 192/512,
+     msapplication-TileImage e ícones do manifest). Obs.: o arquivo original
+     era JPEG rotulado como PNG; os MIME types foram corrigidos para image/jpeg.
+
+5. assets/
+   - logo.png (tela de login), logo-loading.png (tela de carregamento),
+     avatar-fina.jpg (chat e modal de termos), extraídos dos base64 do corpo.
+
+6. manifest.json
+   - Decodificado do data URI base64 do <link rel="manifest">.
+   - Adicionada a lista "icons" apontando para icons/app-icon.jpg.
+
+7. sw.js
+   - O service worker era criado em tempo de execução como Blob inline.
+   - Agora é um arquivo próprio registrado via navigator.serviceWorker.register('./sw.js').
+   - Melhorado: pré-cache de todo o app shell no install + limpeza de caches antigos
+     no activate (necessário agora que o app tem vários arquivos).
+
+VERIFICAÇÕES FEITAS
+- Sintaxe de todos os .js validada (node --check): OK.
+- Nenhuma referência a data:image/base64 restante no index.html.
+- Fontes validadas como OpenType, imagens validadas (PNG/JPEG).
+- index.html reduzido de 2,5 MB para ~115 KB.
+
+OBSERVAÇÕES
+- O app precisa ser servido via HTTP para o service worker e o manifest
+  funcionarem (ver README.md).
+- Nenhuma lógica do app foi alterada — apenas reorganização em arquivos.
